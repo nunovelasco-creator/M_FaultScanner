@@ -149,7 +149,10 @@ jobs:
         run: |
           set -euo pipefail
           git fetch origin main
-          test "$(git rev-parse origin/main)" = "$BASE_SHA"
+          git merge-base --is-ancestor "$BASE_SHA" origin/main
+          # A concurrent documentation refresh must not invalidate an identical build.
+          # Any change outside generated documentation still aborts publication.
+          git diff --quiet "$BASE_SHA" origin/main -- . ':(exclude)README.md' ':(exclude)docs/upstream/**'
           python3 - <<'PY'
           import hashlib,json,os,re,tarfile
           from pathlib import Path
