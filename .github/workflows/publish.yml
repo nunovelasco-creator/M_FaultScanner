@@ -1,6 +1,10 @@
 name: M_FaultScanner - automatic upstream integration and publish
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/publish.yml'
   schedule:
     - cron: '21 6 * * *'
 permissions:
@@ -95,6 +99,16 @@ jobs:
           node kit/tools/test_dtc_texts.js
           node kit/tools/test_fault_context.js
           node kit/tools/test_faults_plausibility.js
+          # Only adapt the expected app name; retain all QR content/scan/count checks.
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('kit/tools/test_faults_qr.js')
+          s=p.read_text()
+          old='^Fault Scanner 2'
+          if s.count(old)!=1:
+              raise SystemExit('Upstream QR header test changed; review required')
+          p.write_text(s.replace(old,'^M_FaultScanner 2',1))
+          PY
           node kit/tools/test_faults_qr.js
           python kit/tools/build.py --store-no-sdk dtc_scanner
       - name: Validate release package
