@@ -31,7 +31,7 @@ replace("                const c = diff();\n                right = 'Last scan '
                     fresh: new Set(Array.from(rawChanges.fresh).filter(k => visibleKeys.has(k))),
                     gone: hidden.visible(rawChanges.gone.filter(isPresentOrPending)) };
                 right = 'Last scan '""")
-replace("        // Settings > Developer report as QR", """        // Separate read-only all-status scan; do not overwrite normal scan history or clear anything.
+replace("        // Settings > Developer report as QR", """        // Separate read-only active/pending scan; do not overwrite normal scan history or clear anything.
         async function readHiddenFaults() {
             if (busy) throw new Error('Another diagnostic operation is running');
             busy = true;
@@ -48,18 +48,18 @@ replace("        // Settings > Developer report as QR", """        // Separate r
                         p.dtcs.forEach(d => result.push({addr,code:d.code,status:d.status,mem}));
                     });
                 };
-                await read([0x02, 0xFF], 'fault');
+                await read([0x02, 0x05], 'fault');
                 if (!answered) throw new Error('No control unit answered');
                 if (settings.get('info')) {
-                    try { await read([0x17, 0xFF, 0x01], 'info'); }
+                    try { await read([0x17, 0x05, 0x01], 'info'); }
                     catch(e) { log.warn('Hidden faults info: ' + e); }
                 }
-                return result;
+                return result.filter(isPresentOrPending);
             } finally { busy = false; changed(); }
         }
         if (ctx.settingsRow) ctx.settingsRow({
             label: 'Hidden Faults',
-            value: () => hidden.size + ' selected; list only',
+            value: () => hidden.size + ' hidden from results and counters',
             open: () => makeSheet({
                 store:hidden, scan:readHiddenFaults, name:ecuName, status:statusInfo, describe,
                 changed:()=>{detail=null;page=0;scroll.faults.y=0;changed();}

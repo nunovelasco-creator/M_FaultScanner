@@ -33,16 +33,18 @@ class HiddenFaults {
     }
 }
 function makeSheet(o) {
-    let rows = [], focus = 0, page = 0, running = false, message = 'Read all statuses. Check a code to hide it from the list.';
+    let rows = [], focus = 0, page = 0, running = false, saved = false, message = 'Scan for active and pending faults. Select a code to hide it.';
     function list() {
-        const all = new Map(o.store.entries().map(d => [key(d), d]));
-        for (const d of rows) all.set(key(d), d);
+        const all = new Map((saved ? o.store.entries() : rows).map(d => [key(d), d]));
         return Array.from(all.values()).sort((a,b) => a.addr-b.addr || String(a.code).localeCompare(String(b.code)) || String(a.mem).localeCompare(String(b.mem)));
     }
     async function read() {
         if (running) return;
-        running = true; message = 'Reading fault memory...';
-        try { rows = await o.scan(); page=0; message = rows.length + ' codes read. Hidden codes are excluded from app results and counters.'; }
+        running = true; rows = []; saved = false; page = 0; message = 'Reading active and pending faults...';
+        try {
+            rows = Array.from(new Map((await o.scan()).filter(isPresentOrPending).map(d => [key(d), d])).values());
+            message = rows.length ? rows.length + ' active or pending faults. Select a code to hide it.' : 'No active or pending faults found.';
+        }
         catch(e) { message = 'Scan failed: ' + String(e.message || e); }
         finally { running=false; }
     }
@@ -51,10 +53,15 @@ function makeSheet(o) {
         page=Math.min(page,pages-1);
         const shown=all.slice(page*5,page*5+5);
         const a=[
-            {x:40,y:48,w:270,h:50,label:running?'Reading...':'Scan all faults',act:read},
+            {x:40,y:48,w:270,h:50,label:running?'Reading...':'Scan active / pending',act:read},
             {x:1010,y:48,w:150,h:50,label:'Previous',act:()=>{page=Math.max(0,page-1);}},
             {x:1170,y:48,w:150,h:50,label:'Next',act:()=>{page=Math.min(pages-1,page+1);}},
-            {x:1330,y:48,w:230,h:50,label:'Back',act:()=> 'close'}
+            {x:1330,y:48,w:230,h:50,label:'Back',act:()=> 'close'},
+            {x:1240,y:476,w:320,h:49,label:saved?'Scan results':'Saved hidden',act:()=>{
+                if (running) return;
+                saved=!saved; page=0;
+                message=saved?'Saved exclusions. Select a code to show it again.':'Only active or pending faults from the last scan are listed.';
+            }}
         ];
         shown.forEach((d,i)=>a.push({x:40,y:150+i*64,w:1520,h:56,d,act:()=>{
             if (running) return;
@@ -72,7 +79,7 @@ function makeSheet(o) {
                 const selected=i===focus;
                 r.roundRect(b.x,b.y,b.w,b.h,9,selected?(t.sel||t.accent):t.panel);
                 if (!b.d) {r.text(b.label,b.x+b.w/2,b.y+33,24,t.text,{align:'center',font:'bold'});return;}
-                const d=b.d, s=o.status(d.status), hidden=o.store.has(d);
+                const d=b.d, s=o.status(saved ? d.status : d.status & 0x05), hidden=o.store.has(d);
                 r.text(d.code,b.x+18,b.y+35,28,t.text,{font:'bold'});
                 const fit=(str,max)=>{str=String(str||'');while(str.length>1&&r.textWidth(str,22)>max)str=str.slice(0,-1);return str;};
                 r.text(fit(o.name(d.addr),295),b.x+185,b.y+34,22,t.text);

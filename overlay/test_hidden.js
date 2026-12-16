@@ -1,6 +1,6 @@
 'use strict';
 const assert=require('assert'), fs=require('fs'), os=require('os'),path=require('path');
-const {HiddenFaults,isPresentOrPending}=require('./hidden_faults');
+const {HiddenFaults,makeSheet,isPresentOrPending}=require('./hidden_faults');
 const dir=fs.mkdtempSync(path.join(os.tmpdir(),'m-fault-'));
 const log={warn:()=>{}};
 try {
@@ -17,3 +17,27 @@ try {
  fs.rmSync(dir,{recursive:true});assert(!h.toggle(a));assert.equal(h.size,0);
  console.log('Hidden faults tests passed');
 }finally{fs.rmSync(dir,{recursive:true,force:true});}
+
+;(async () => {
+    const dir=fs.mkdtempSync(path.join(os.tmpdir(),'m-fault-sheet-'));
+    try {
+        const store=new HiddenFaults(dir,log), active={addr:7,code:'100001',status:1}, pending={addr:8,code:'200002',status:4};
+        const stale={addr:7,code:'300003',status:8}, saved={addr:9,code:'400004',status:8};
+        assert(store.toggle(saved));
+        const paints=[];
+        let refreshes=0;
+        const sheet=makeSheet({store,scan:async()=>[active,pending,stale,pending],status:()=>({label:'',sev:'text'}),name:()=>'',describe:()=>'',changed:()=>refreshes++});
+        const draw=()=>{paints.length=0;return sheet.draw({clear(){},roundRect(){},strokeRoundRect(){},polyline(){},textWidth(){return 0;},text(s){paints.push(String(s));}},{});};
+        await draw()[0].act(); const buttons=draw();
+        assert(paints.includes(active.code)&&paints.includes(pending.code));
+        assert(!paints.includes(stale.code)&&!paints.includes(saved.code));
+        assert.equal(paints.filter(x=>x===pending.code).length,1);
+        buttons[5].act();
+        assert(store.has(active)&&refreshes===1);
+        assert.deepStrictEqual(store.visible([active,pending].filter(isPresentOrPending)),[pending]);
+        draw()[4].act(); const savedButtons=draw();
+        assert(paints.includes(saved.code)&&paints.includes(active.code));
+        savedButtons[5].act(); assert(!store.has(active)&&refreshes===2);
+        console.log('Hidden Faults button, saved exclusions and shared visibility tests passed');
+    } finally {fs.rmSync(dir,{recursive:true,force:true});}
+})().catch(e=>{console.error(e);process.exitCode=1;});
