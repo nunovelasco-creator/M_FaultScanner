@@ -1,26 +1,26 @@
-name: Build and publish M_FaultScanner
+name: M_FaultScanner - automatic upstream integration and publish
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - 'overlay/**'
-      - '.github/workflows/publish.yml'
+  schedule:
+    - cron: '21 6 * * *'
 permissions:
-  contents: write
+  contents: read
 concurrency:
   group: m-faultscanner-release
   cancel-in-progress: false
 jobs:
-  publish:
+  qualify:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
+    outputs:
+      ready: ${{ steps.plan.outputs.ready }}
+      version: ${{ steps.plan.outputs.version }}
+      base: ${{ steps.plan.outputs.base }}
+      source: ${{ steps.plan.outputs.source }}
+      upstream_version: ${{ steps.plan.outputs.upstream_version }}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/checkout@v4
         with:
-          repository: cauliflowermossgrape/idrive7-apps
-          ref: f4390c44b0ef2a6fd48a4ea2f3a2002b9f58ab80
-          path: .upstream
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -28,7 +28,63 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Test exclusions and build original app with overlay
+      - name: Fetch and qualify immutable upstream source
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git clone --quiet --filter=blob:none https://github.com/cauliflowermossgrape/idrive7-apps.git .upstream
+          python3 - <<'PY'
+          import json, os, re, subprocess
+          from pathlib import Path
+          s=json.loads(Path('upstream-sync-state.json').read_text())
+          def git(*args):
+              return subprocess.check_output(['git','-C','.upstream',*args],text=True).strip()
+          assert s['upstream']=='cauliflowermossgrape/idrive7-apps'
+          head=git('rev-parse','HEAD')
+          old=s['commit']
+          git('merge-base','--is-ancestor',old,head)
+          paths=git('diff','--name-only',old,head).splitlines()
+          relevant=any(p.startswith('apps/dtc_scanner/') for p in paths)
+          # Never silently adopt shared runtime/build infrastructure changes.
+          if any(p.startswith(('kit/','third_party/','deploy/')) or p in ('package.json','mgu-repo.json') for p in paths):
+              raise SystemExit('Shared infrastructure changed; manual review required')
+          version=s['version']
+          upstream=json.loads(Path('.upstream/apps/dtc_scanner/app.json').read_text())
+          previous=json.loads(git('show',old+':apps/dtc_scanner/app.json'))
+          assert upstream['id']=='dtc_scanner'
+          for key in ('requires','mguHmi','mguAppStartType'):
+              assert upstream.get(key)==previous.get(key), 'Compatibility change: '+key
+          def semver(v):
+              assert re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+',v)
+              return tuple(map(int,v.split('.')))
+          if relevant:
+              a,b,c=max(semver(version),semver(upstream['version']))
+              version=f'{a}.{b}.{c+1}'
+          else:
+              # Rebuild the recorded baseline only if its versioned release is missing.
+              existing=subprocess.run(['gh','release','view','v'+version,'--repo',os.environ['GITHUB_REPOSITORY']],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL).returncode
+              if existing==0:
+                  print('No relevant upstream update.')
+                  raise SystemExit(0)
+              head=old
+              git('checkout','--detach',head)
+              upstream=json.loads(Path('.upstream/apps/dtc_scanner/app.json').read_text())
+          # Apply the existing exact-anchor overlay unchanged except for version constants.
+          # An upstream change that invalidates an anchor fails the build.
+          for file in ('overlay/prepare.py','overlay/package.py'):
+              p=Path(file)
+              source=p.read_text()
+              source=source.replace('2.15.10','__UPSTREAM_VERSION__').replace('2.15.11','__LOCAL_VERSION__')
+              source=source.replace('__UPSTREAM_VERSION__',upstream['version']).replace('__LOCAL_VERSION__',version)
+              p.write_text(source)
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f:
+              for k,v in {'ready':'true','version':version,'base':os.environ['GITHUB_SHA'],'source':head,'upstream_version':upstream['version']}.items():
+                  print(f'{k}={v}',file=f)
+          PY
+      - name: Apply overlay and run regression tests
+        if: steps.plan.outputs.ready == 'true'
         run: |
           node overlay/test_hidden.js
           python overlay/prepare.py .upstream
@@ -40,26 +96,96 @@ jobs:
           node kit/tools/test_faults_plausibility.js
           node kit/tools/test_faults_qr.js
           python kit/tools/build.py --store-no-sdk dtc_scanner
-      - name: Verify package and catalog
+      - name: Validate release package
+        if: steps.plan.outputs.ready == 'true'
         run: python overlay/package.py .upstream
-      - name: Publish experimental package and verified catalog
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@v4
+        if: steps.plan.outputs.ready == 'true'
+        with:
+          name: qualified-faultscanner
+          path: release/
+          if-no-files-found: error
+          retention-days: 7
+  publish:
+    needs: qualify
+    if: needs.qualify.outputs.ready == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VERSION: ${{ needs.qualify.outputs.version }}
+      SOURCE_SHA: ${{ needs.qualify.outputs.source }}
+      BASE_SHA: ${{ needs.qualify.outputs.base }}
+      UPSTREAM_VERSION: ${{ needs.qualify.outputs.upstream_version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: qualified-faultscanner
+          path: release
+      - name: Verify package metadata and publish immutable version
         run: |
-          tag=v2.15.11
-          if ! gh release view "$tag" >/dev/null 2>&1; then
-            gh release create "$tag" release/dtc_scanner@2.15.11.tgz release/dtc_scanner.png --target "$GITHUB_SHA" --title "M_FaultScanner 2.15.11" --notes "Experimental. Display-only fault exclusions; real diagnostic counts, reports and BMW warnings remain intact. Test parked." --latest=false
-          fi
-          python - <<'PY'
-          import json,subprocess
+          set -euo pipefail
+          git fetch origin main
+          test "$(git rev-parse origin/main)" = "$BASE_SHA"
+          python3 - <<'PY'
+          import hashlib,json,os,re,tarfile
           from pathlib import Path
-          c=json.loads(Path("release/catalog.json").read_text())["components"][0]
-          a={x["name"]:x for x in json.loads(subprocess.check_output(["gh","api","repos/nunovelasco-creator/M_FaultScanner/releases/tags/v2.15.11"]))["assets"]}
-          assert a[c["artifact"]["name"]]["digest"]=="sha256:"+c["artifact"]["sha256"]
-          assert a["dtc_scanner.png"]["digest"]=="sha256:"+c["iconSha256"]
+          v=os.environ['VERSION']
+          assert re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+',v)
+          for k in ('SOURCE_SHA','BASE_SHA'):
+              assert re.fullmatch(r'[0-9a-f]{40}',os.environ[k])
+          p=Path('release')/f'dtc_scanner@{v}.tgz'
+          icon=Path('release/dtc_scanner.png')
+          c=json.loads(Path('release/catalog.json').read_text())
+          assert len(c['components'])==1
+          e=c['components'][0]
+          assert e['id']=='dtc_scanner' and e['title']=='M_FaultScanner' and e['version']==v
+          sha=lambda f:hashlib.sha256(f.read_bytes()).hexdigest()
+          assert e['artifact']['name']==p.name and e['artifact']['sha256']==sha(p) and e['artifact']['size']==p.stat().st_size
+          assert e['iconSha256']==sha(icon)
+          prefix=f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/releases/download/v{v}/"
+          assert e['artifact']['url']==prefix+f'dtc_scanner%40{v}.tgz' and e['icon']==prefix+'dtc_scanner.png'
+          with tarfile.open(p) as t:
+              names=t.getnames()
+              assert not any('oap-sdk' in n for n in names)
+              assert t.extractfile('package/javascript/hidden_faults.js').read()==Path('overlay/hidden_faults.js').read_bytes()
+              manifest=json.load(t.extractfile('package/package.json'))
+              assert manifest['name']=='dtc_scanner' and manifest['version']==v
           PY
+          tag="v$VERSION"
+          if ! gh release view "$tag" >/dev/null 2>&1; then
+            gh release create "$tag" "release/dtc_scanner@$VERSION.tgz" release/dtc_scanner.png --target "$BASE_SHA" --title "M_FaultScanner $VERSION" --notes "Automated upstream candidate $SOURCE_SHA; original and local tests passed. Display-only exclusions; physical MGU validation pending. Test parked." --latest=false
+          fi
+          python3 - <<'PY'
+          import json,os,subprocess
+          from pathlib import Path
+          e=json.loads(Path('release/catalog.json').read_text())['components'][0]
+          assets=json.loads(subprocess.check_output(['gh','release','view','v'+os.environ['VERSION'],'--json','assets']))['assets']
+          by_name={a['name']:a for a in assets}
+          assert by_name[e['artifact']['name']]['digest']=='sha256:'+e['artifact']['sha256']
+          assert by_name['dtc_scanner.png']['digest']=='sha256:'+e['iconSha256']
+          PY
+          # Never replace an immutable versioned artifact. Only advance the floating catalog.
           if gh release view catalog >/dev/null 2>&1; then
             gh release upload catalog release/catalog.json --clobber
           else
-            gh release create catalog release/catalog.json --target "$GITHUB_SHA" --title "M_FaultScanner catalog" --latest=false
+            gh release create catalog release/catalog.json --target "$BASE_SHA" --title "M_FaultScanner catalog" --latest=false
+          fi
+          python3 - <<'PY'
+          import json,os
+          from pathlib import Path
+          p=Path('upstream-sync-state.json')
+          s=json.loads(p.read_text())
+          s.update(commit=os.environ['SOURCE_SHA'],version=os.environ['VERSION'],upstreamVersion=os.environ['UPSTREAM_VERSION'])
+          p.write_text(json.dumps(s,indent=2)+'\n')
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add upstream-sync-state.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Qualify upstream $SOURCE_SHA as M_FaultScanner $VERSION"
+            git push origin HEAD:main
           fi
