@@ -1,0 +1,65 @@
+name: Build and publish M_FaultScanner
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'overlay/**'
+      - '.github/workflows/publish.yml'
+permissions:
+  contents: write
+concurrency:
+  group: m-faultscanner-release
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: cauliflowermossgrape/idrive7-apps
+          ref: f4390c44b0ef2a6fd48a4ea2f3a2002b9f58ab80
+          path: .upstream
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test exclusions and build original app with overlay
+        run: |
+          node overlay/test_hidden.js
+          python overlay/prepare.py .upstream
+          cd .upstream
+          node --check apps/dtc_scanner/main.js
+          node --check apps/dtc_scanner/hidden_faults.js
+          node kit/tools/test_dtc_texts.js
+          node kit/tools/test_fault_context.js
+          node kit/tools/test_faults_plausibility.js
+          node kit/tools/test_faults_qr.js
+          python kit/tools/build.py --store-no-sdk dtc_scanner
+      - name: Verify package and catalog
+        run: python overlay/package.py .upstream
+      - name: Publish experimental package and verified catalog
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=v2.15.11
+          if ! gh release view "$tag" >/dev/null 2>&1; then
+            gh release create "$tag" release/dtc_scanner@2.15.11.tgz release/dtc_scanner.png --target "$GITHUB_SHA" --title "M_FaultScanner 2.15.11" --notes "Experimental. Display-only fault exclusions; real diagnostic counts, reports and BMW warnings remain intact. Test parked." --latest=false
+          fi
+          python - <<'PY'
+          import json,subprocess
+          from pathlib import Path
+          c=json.loads(Path("release/catalog.json").read_text())["components"][0]
+          a={x["name"]:x for x in json.loads(subprocess.check_output(["gh","api","repos/nunovelasco-creator/M_FaultScanner/releases/tags/v2.15.11"]))["assets"]}
+          assert a[c["artifact"]["name"]]["digest"]=="sha256:"+c["artifact"]["sha256"]
+          assert a["dtc_scanner.png"]["digest"]=="sha256:"+c["iconSha256"]
+          PY
+          if gh release view catalog >/dev/null 2>&1; then
+            gh release upload catalog release/catalog.json --clobber
+          else
+            gh release create catalog release/catalog.json --target "$GITHUB_SHA" --title "M_FaultScanner catalog" --latest=false
+          fi
