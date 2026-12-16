@@ -17,7 +17,6 @@ replace("const DEMO = require('./demo');","const DEMO = require('./demo');\ncons
 replace("        const FILE = path.join(ctx.dataDir, 'last_scan.json');","        const hidden = new HiddenFaults(ctx.dataDir, log);\n        const FILE = path.join(ctx.dataDir, 'last_scan.json');")
 replace("        const listed = () => (only === null ? faults() : faults().filter((d) => d.addr === only));","""        const visibleFaults = () => hidden.visible(faults().filter(isPresentOrPending));
         const inSelectedUnit = (rows) => only === null ? rows : rows.filter((d) => d.addr === only);
-        const currentList = () => inSelectedUnit(faults().filter(isPresentOrPending));
         const listed = () => inSelectedUnit(visibleFaults());""")
 replace("const f = faults(), active = f.filter((d) => d.status & 1).length, n =", "const f = visibleFaults(), active = f.filter((d) => d.status & 1).length, n =")
 replace("im ? '+ ' + im + ' info' : 'stored'", "im ? '+ ' + im + ' info' : 'active or pending'")
@@ -66,15 +65,8 @@ replace("        // Settings > Developer report as QR", """        // Separate r
             })
         });
         // Settings > Developer report as QR""")
-replace("            const f = listed(), pages = scrolls ? 1 : Math.max(1, Math.ceil(f.length / perPage));","""            const f = listed(), pages = scrolls ? 1 : Math.max(1, Math.ceil(f.length / perPage));
-            const excluded = currentList().length - f.length;""")
-replace(" + (pages > 1 ? '  ' + (page + 1) + '/' + pages : ''), ["," + (pages > 1 ? '  ' + (page + 1) + '/' + pages : '') + (excluded ? '  (' + excluded + ' hidden)' : ''), [")
-replace("            if (!f.length && phase !== 'scanning') {","""            if (!f.length && phase !== 'scanning' && excluded) {
-                cv.text(excluded + ' faults hidden - see Settings', 800, 390 + mid, 32, t.warn, {align:'center',font:'bold'});
-                return;
-            }
-            if (!f.length && phase !== 'scanning') {""")
-replace("'No faults stored' : 'No answer'", "'No active or pending faults' : 'No answer'")
+# Faults uses the same filtered list and the same empty state regardless of exclusions.
+replace("'No faults stored' : 'No answer'", "'No faults to display' : 'No answer'")
 # Do not change raw diagnostic totals, Check Control, reports or original clear operation.
 s=s.replace("'Fault Scanner'", "'M_FaultScanner'")
 spec['title']='M_FaultScanner'
