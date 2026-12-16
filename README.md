@@ -27,7 +27,7 @@
 
 > Secção gerada automaticamente a partir do código, releases e catálogo. Não implica validação física no MGU. As secções descritivas abaixo mantêm o histórico do projeto.
 
-- **Última alteração na main:** [c9f0faea](https://github.com/nunovelasco-creator/M_FaultScanner/commit/c9f0faea308870266746d3058c561746c5848846) — 2026-12-16
+- **Última alteração na main:** [6e08b8e4](https://github.com/nunovelasco-creator/M_FaultScanner/commit/6e08b8e4ca90a0cfe2f1fa14513291a6bfa5fc41) — 2026-12-16
 - **Código e histórico:** [Commits](https://github.com/nunovelasco-creator/M_FaultScanner/commits/main) · [Releases](https://github.com/nunovelasco-creator/M_FaultScanner/releases) · [Testes / Actions](https://github.com/nunovelasco-creator/M_FaultScanner/actions)
 - **Base upstream registada:** [f4390c44](https://github.com/cauliflowermossgrape/idrive7-apps/commit/f4390c44b0ef2a6fd48a4ea2f3a2002b9f58ab80)
 
@@ -35,10 +35,11 @@
 
 | Componente | Versão | Fonte |
 |---|---|---|
-| M&#95;FaultScanner &#40;baseline registada&#41; | 2.15.14 | [Manifesto](https://github.com/nunovelasco-creator/M_FaultScanner/blob/main/upstream-sync-state.json) |
+| M&#95;FaultScanner &#40;baseline registada&#41; | 2.15.15 | [Manifesto](https://github.com/nunovelasco-creator/M_FaultScanner/blob/main/upstream-sync-state.json) |
 
 ### Publicações recentes / Recent releases
 
+- [v2.15.14](https://github.com/nunovelasco-creator/M_FaultScanner/releases/tag/v2.15.14) — 2026-12-16
 - [v2.15.13](https://github.com/nunovelasco-creator/M_FaultScanner/releases/tag/v2.15.13) — 2026-12-16
 - [v2.15.11](https://github.com/nunovelasco-creator/M_FaultScanner/releases/tag/v2.15.11) — 2026-12-16
 - [Catálogo de instalação](https://github.com/nunovelasco-creator/M_FaultScanner/releases/tag/catalog)
@@ -46,14 +47,14 @@
 
 ### Histórico recente / Recent changes
 
+- [6e08b8e4](https://github.com/nunovelasco-creator/M_FaultScanner/commit/6e08b8e4ca90a0cfe2f1fa14513291a6bfa5fc41) · 2026-12-16 — docs: mirror original application documentation
+- [1e8c6bdf](https://github.com/nunovelasco-creator/M_FaultScanner/commit/1e8c6bdf0e88ab4cebaa6ae82ed3ca20b952ba27) · 2026-12-16 — Keep hidden fault indicators inside Settings only
 - [c9f0faea](https://github.com/nunovelasco-creator/M_FaultScanner/commit/c9f0faea308870266746d3058c561746c5848846) · 2026-12-16 — Limit Hidden Faults scan to active and pending results
 - [21eadc46](https://github.com/nunovelasco-creator/M_FaultScanner/commit/21eadc46e430df5910c11517537fa4c1250397d2) · 2026-12-16 — Allow concurrent documentation-only updates during qualified release
 - [344632f2](https://github.com/nunovelasco-creator/M_FaultScanner/commit/344632f2a46a0e1da5b52915ee3dea79dd262fa6) · 2026-12-16 — Show only visible active and pending faults in scanner views
 - [0d8a8a86](https://github.com/nunovelasco-creator/M_FaultScanner/commit/0d8a8a8631afdfbf38331a0aff012ebf5aa6971a) · 2026-12-16 — docs: mirror original application documentation
 - [6f6158ab](https://github.com/nunovelasco-creator/M_FaultScanner/commit/6f6158aba291a312bc0d3ecc4a807ee31a143c1b) · 2026-12-16 — Serialize README and upstream documentation jobs to prevent concurrent writes
 - [9f18482c](https://github.com/nunovelasco-creator/M_FaultScanner/commit/9f18482cd35c1c9175cf6c87e6b58a1941386e2e) · 2026-12-16 — Mirror original README, instructions, media and attribution while retaining M modifications
-- [6f39b7b8](https://github.com/nunovelasco-creator/M_FaultScanner/commit/6f39b7b88880bd12b20654572f616b212034a6dd) · 2026-12-16 — Automate README status and project homepage after changes and releases
-- [d066a6a0](https://github.com/nunovelasco-creator/M_FaultScanner/commit/d066a6a0f71f1ba0357c9be25e95d50c5c2bf8d9) · 2026-12-16 — Check upstream every 12 hours
 
 <!-- M-DOCS:END -->
 
