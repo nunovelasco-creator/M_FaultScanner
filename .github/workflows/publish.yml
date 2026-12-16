@@ -6,7 +6,7 @@ on:
     paths:
       - '.github/workflows/publish.yml'
   schedule:
-    - cron: '21 6 * * *'
+    - cron: '21 6,18 * * *'
 permissions:
   contents: read
 concurrency:
