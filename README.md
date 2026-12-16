@@ -18,6 +18,7 @@
 ![Original dtc_scanner screenshot](https://raw.githubusercontent.com/cauliflowermossgrape/idrive7-apps/f4390c44b0ef2a6fd48a4ea2f3a2002b9f58ab80/docs/screens/dtc_scanner.png)
 
 [Documentação e instruções originais completas](docs/upstream/README.md) · [Licença original](docs/upstream/LICENSE.original)
+[Documentação original mais recente — ainda não necessariamente integrada](docs/upstream/LATEST-ORIGINAL.md)
 
 <!-- M-UPSTREAM-DOCS:END -->
 
