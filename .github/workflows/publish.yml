@@ -10,6 +10,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   qualify:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     outputs:
@@ -163,7 +164,7 @@ jobs:
           import json,os,subprocess
           from pathlib import Path
           e=json.loads(Path('release/catalog.json').read_text())['components'][0]
-          assets=json.loads(subprocess.check_output(['gh','release','view','v'+os.environ['VERSION'],'--json','assets']))['assets']
+          assets=json.loads(subprocess.check_output(['gh','api','repos/'+os.environ['GITHUB_REPOSITORY']+'/releases/tags/v'+os.environ['VERSION']]))['assets']
           by_name={a['name']:a for a in assets}
           assert by_name[e['artifact']['name']]['digest']=='sha256:'+e['artifact']['sha256']
           assert by_name['dtc_scanner.png']['digest']=='sha256:'+e['iconSha256']
