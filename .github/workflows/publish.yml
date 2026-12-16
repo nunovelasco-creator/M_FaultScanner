@@ -93,6 +93,7 @@ jobs:
         run: |
           node overlay/test_hidden.js
           python overlay/prepare.py .upstream
+          python overlay/prepare_builder.py .upstream
           cd .upstream
           node --check apps/dtc_scanner/main.js
           node --check apps/dtc_scanner/hidden_faults.js
