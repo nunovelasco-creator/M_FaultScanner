@@ -2,6 +2,8 @@
 const fs = require('fs');
 const path = require('path');
 const key = d => String(d.addr) + ':' + String(d.code).toUpperCase() + ':' + (d.mem || 'fault');
+// UDS status: bit 0 = testFailed (present), bit 2 = pendingDTC.
+const isPresentOrPending = d => Number.isInteger(d.status) && d.status >= 0 && d.status <= 0xFF && (d.status & 0x05) !== 0;
 class HiddenFaults {
     constructor(dir, log) {
         this.file = path.join(dir, 'hidden_faults.json');
@@ -40,7 +42,7 @@ function makeSheet(o) {
     async function read() {
         if (running) return;
         running = true; message = 'Reading fault memory...';
-        try { rows = await o.scan(); page=0; message = rows.length + ' codes read. Hidden codes stay in diagnostic reports.'; }
+        try { rows = await o.scan(); page=0; message = rows.length + ' codes read. Hidden codes are excluded from app results and counters.'; }
         catch(e) { message = 'Scan failed: ' + String(e.message || e); }
         finally { running=false; }
     }
@@ -56,7 +58,7 @@ function makeSheet(o) {
         ];
         shown.forEach((d,i)=>a.push({x:40,y:150+i*64,w:1520,h:56,d,act:()=>{
             if (running) return;
-            if(o.store.toggle(d)){message=o.store.size+' excluded from fault list. Original totals unchanged.';o.changed();}
+            if(o.store.toggle(d)){message=o.store.size+' excluded from fault results and counters.';o.changed();}
             else message='Could not save selection.';
         }}));
         return {a,pages,all};
@@ -82,7 +84,7 @@ function makeSheet(o) {
             });
             r.text('Hidden Faults  |  '+o.store.size+' hidden  |  '+(page+1)+'/'+pages,330,80,26,t.text,{font:'bold'});
             r.text(message.slice(0,130),40,130,22,t.dim);
-            r.text('Original Check Control, fault counts and reports remain unfiltered.',40,500,20,t.dim);
+            r.text('BMW Check Control and raw diagnostic reports are unchanged.',40,500,20,t.dim);
             return a.map((b,i)=>({x:b.x,y:b.y,w:b.w,h:b.h,act:()=>{focus=i;return b.act();}}));
         },
         move(d){focus=Math.max(0,Math.min(controls().a.length-1,focus+d));},
@@ -91,4 +93,4 @@ function makeSheet(o) {
         top(){return focus===0;}
     };
 }
-module.exports={HiddenFaults,makeSheet,key};
+module.exports={HiddenFaults,makeSheet,key,isPresentOrPending};

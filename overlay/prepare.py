@@ -13,10 +13,24 @@ def replace(old,new):
     global s
     if s.count(old)!=1: raise RuntimeError('Unexpected upstream: '+old[:100])
     s=s.replace(old,new,1)
-replace("const DEMO = require('./demo');","const DEMO = require('./demo');\nconst { HiddenFaults, makeSheet } = require('./hidden_faults');")
+replace("const DEMO = require('./demo');","const DEMO = require('./demo');\nconst { HiddenFaults, makeSheet, isPresentOrPending } = require('./hidden_faults');")
 replace("        const FILE = path.join(ctx.dataDir, 'last_scan.json');","        const hidden = new HiddenFaults(ctx.dataDir, log);\n        const FILE = path.join(ctx.dataDir, 'last_scan.json');")
-replace("        const listed = () => (only === null ? faults() : faults().filter((d) => d.addr === only));","""        const unfilteredList = () => (only === null ? faults() : faults().filter((d) => d.addr === only));
-        const listed = () => hidden.visible(unfilteredList());""")
+replace("        const listed = () => (only === null ? faults() : faults().filter((d) => d.addr === only));","""        const visibleFaults = () => hidden.visible(faults().filter(isPresentOrPending));
+        const inSelectedUnit = (rows) => only === null ? rows : rows.filter((d) => d.addr === only);
+        const currentList = () => inSelectedUnit(faults().filter(isPresentOrPending));
+        const listed = () => inSelectedUnit(visibleFaults());""")
+replace("const f = faults(), active = f.filter((d) => d.status & 1).length, n =", "const f = visibleFaults(), active = f.filter((d) => d.status & 1).length, n =")
+replace("im ? '+ ' + im + ' info' : 'stored'", "im ? '+ ' + im + ' info' : 'active or pending'")
+replace("const act = e.dtcs.some((d) => d.status & 1), n = e.dtcs.length;", """const shownFaults = hidden.visible(e.dtcs.map((d) => Object.assign({addr:e.addr}, d)).filter(isPresentOrPending));
+                const act = shownFaults.some((d) => d.status & 1), n = shownFaults.length;""")
+replace("'faults') : 'OK', x + cw", "'faults') : e.nrc ? 'No data' : '0 visible', x + cw")
+replace("if (/^Faults/.test(String(title)) && faults().length)", "if (/^Faults/.test(String(title)) && listed().length)")
+replace("                const c = diff();\n                right = 'Last scan '", """                const rawChanges = diff();
+                const visibleKeys = new Set(visibleFaults().map(d => fkey(d.addr,d)));
+                const c = rawChanges && { at: rawChanges.at,
+                    fresh: new Set(Array.from(rawChanges.fresh).filter(k => visibleKeys.has(k))),
+                    gone: hidden.visible(rawChanges.gone.filter(isPresentOrPending)) };
+                right = 'Last scan '""")
 replace("        // Settings > Developer report as QR", """        // Separate read-only all-status scan; do not overwrite normal scan history or clear anything.
         async function readHiddenFaults() {
             if (busy) throw new Error('Another diagnostic operation is running');
@@ -53,13 +67,14 @@ replace("        // Settings > Developer report as QR", """        // Separate r
         });
         // Settings > Developer report as QR""")
 replace("            const f = listed(), pages = scrolls ? 1 : Math.max(1, Math.ceil(f.length / perPage));","""            const f = listed(), pages = scrolls ? 1 : Math.max(1, Math.ceil(f.length / perPage));
-            const excluded = unfilteredList().length - f.length;""")
+            const excluded = currentList().length - f.length;""")
 replace(" + (pages > 1 ? '  ' + (page + 1) + '/' + pages : ''), ["," + (pages > 1 ? '  ' + (page + 1) + '/' + pages : '') + (excluded ? '  (' + excluded + ' hidden)' : ''), [")
 replace("            if (!f.length && phase !== 'scanning') {","""            if (!f.length && phase !== 'scanning' && excluded) {
                 cv.text(excluded + ' faults hidden - see Settings', 800, 390 + mid, 32, t.warn, {align:'center',font:'bold'});
                 return;
             }
             if (!f.length && phase !== 'scanning') {""")
+replace("'No faults stored' : 'No answer'", "'No active or pending faults' : 'No answer'")
 # Do not change raw diagnostic totals, Check Control, reports or original clear operation.
 s=s.replace("'Fault Scanner'", "'M_FaultScanner'")
 spec['title']='M_FaultScanner'
@@ -68,7 +83,7 @@ for item in spec.get('texts',{}).values():
     if 'title' in item: item['title']='M_FaultScanner'
 for screen in spec.get('screens',[]):
     if screen.get('title')=='Fault Scanner': screen['title']='M_FaultScanner'
-spec['description'] += ' | Reversible local fault list exclusions. Experimental; test parked.'
+spec['description'] += ' | Results and counters show active or pending faults and respect local exclusions. Experimental; test parked.'
 main_path.write_text(s,encoding='utf-8')
 spec_path.write_text(json.dumps(spec,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
 shutil.copyfile(overlay/'hidden_faults.js',app/'hidden_faults.js')

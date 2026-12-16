@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/publish.yml'
+      - 'overlay/**'
   schedule:
     - cron: '21 6,18 * * *'
 permissions:
@@ -47,8 +48,11 @@ jobs:
           def git(*args):
               return subprocess.check_output(['git','-C','.upstream',*args],text=True).strip()
           assert s['upstream']=='cauliflowermossgrape/idrive7-apps'
-          head=git('rev-parse','HEAD')
           old=s['commit']
+          if os.environ.get('GITHUB_EVENT_NAME') == 'push':
+              # Local hotfix: qualify against the last accepted upstream first.
+              git('checkout','--detach',old)
+          head=git('rev-parse','HEAD')
           git('merge-base','--is-ancestor',old,head)
           paths=git('diff','--name-only',old,head).splitlines()
           relevant=any(p.startswith('apps/dtc_scanner/') for p in paths)
