@@ -53,11 +53,11 @@ The live catalog takes precedence over this dated snapshot. Catalog inclusion do
 
 ### Recent releases
 
+- [v2.15.18](https://github.com/nunovelasco-creator/M_FaultScanner/releases/tag/v2.15.18) — 2026-12-17
 - [v2.15.17](https://github.com/nunovelasco-creator/M_FaultScanner/releases/tag/v2.15.17) — 2026-12-17
 - [v2.15.16](https://github.com/nunovelasco-creator/M_FaultScanner/releases/tag/v2.15.16) — 2026-12-17
 - [v2.15.15](https://github.com/nunovelasco-creator/M_FaultScanner/releases/tag/v2.15.15) — 2026-12-16
 - [v2.15.14](https://github.com/nunovelasco-creator/M_FaultScanner/releases/tag/v2.15.14) — 2026-12-16
-- [v2.15.13](https://github.com/nunovelasco-creator/M_FaultScanner/releases/tag/v2.15.13) — 2026-12-16
 - [Installation catalog](https://github.com/nunovelasco-creator/M_FaultScanner/releases/tag/catalog)
 - [See versions actually available in M_STORE](https://github.com/nunovelasco-creator/M_STORE#current-status)
 
