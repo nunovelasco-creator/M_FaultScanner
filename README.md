@@ -1,62 +1,62 @@
 # M_FaultScanner
 
 <!-- M-DISTRIBUTION:BEGIN -->
-## Distribuição M_STORE / M_STORE distribution
+## M_STORE distribution
 
-**Estado verificado em 17-12-2026:** Versão **2.15.15** presente no catálogo como experimental; ID `dtc_scanner`. Validação física pendente. Ocultar entradas na interface não equivale a reparar ou eliminar DTCs.
+**Status checked on 2026-12-17:** Version **2.15.15** is present in the catalog as experimental (ID `dtc_scanner`). Physical validation is pending. Hiding a list entry is not equivalent to repairing or clearing a DTC.
 
-[Catálogo atual](https://github.com/nunovelasco-creator/M_STORE/blob/main/catalog.json) · [Estado da sincronização](https://github.com/nunovelasco-creator/M_STORE/blob/main/status.json) · [Política de integração e documentação](https://github.com/nunovelasco-creator/M_STORE/blob/main/UPSTREAM_POLICY.md)
+[Current catalog](https://github.com/nunovelasco-creator/M_STORE/blob/main/catalog.json) · [Sync status](https://github.com/nunovelasco-creator/M_STORE/blob/main/status.json) · [Integration policy](https://github.com/nunovelasco-creator/M_STORE/blob/main/UPSTREAM_POLICY.md)
 
-O catálogo atual prevalece sobre este registo datado. A inclusão no catálogo não constitui validação física no MGU.
+The live catalog takes precedence over this dated snapshot. Catalog inclusion does not establish physical MGU validation.
 <!-- M-DISTRIBUTION:END -->
 
 <!-- M-UPSTREAM-DOCS:BEGIN -->
-## M_FaultScanner — adaptação do projeto original
+## M_FaultScanner — adaptation of the original project
 
-**Origem:** [cauliflowermossgrape/idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps) · [base aceite f4390c44b0ef](https://github.com/cauliflowermossgrape/idrive7-apps/commit/f4390c44b0ef2a6fd48a4ea2f3a2002b9f58ab80)
+**Upstream:** [cauliflowermossgrape/idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps) · [accepted baseline f4390c44b0ef](https://github.com/cauliflowermossgrape/idrive7-apps/commit/f4390c44b0ef2a6fd48a4ea2f3a2002b9f58ab80)
 
-**Alterações específicas da nossa aplicação:** Nome e ícone próprios, seleção persistente e reversível de falhas a ocultar apenas na lista. Diagnósticos reais, contagens, relatórios e avisos BMW mantêm-se.
+**M-specific changes:** Custom name and icon, persistent and reversible selection of faults to hide from the list only. Actual diagnostics, counts, reports and BMW warnings remain intact.
 
-**Instalação da versão M:** [M_STORE](https://github.com/nunovelasco-creator/M_STORE#estado-atual--current-status). Não instalar simultaneamente a versão original com o mesmo ID.
+**Installing the M edition:** [M_STORE](https://github.com/nunovelasco-creator/M_STORE#current-status). Do not install the original edition with the same ID at the same time.
 
-### Descrição e imagens do autor original
+### Original author's description and screenshots
 
-> As imagens e instruções originais documentam o upstream; não são garantia de que o layout M ou a validação física sejam idênticos.
+> Original screenshots and instructions describe the upstream project; they do not establish identical M layouts or physical validation.
 
 - **Fault Scanner** — Scans every control unit for stored fault codes (UDS over the head unit's diagnostic gateway), shows them per module with status, shows live Check Control messages, and can clear fault memories (two-press confirm). Fault texts come from your car's own coding-tool export (`kit/tools/dtc_texts.py`), a few hand-written ones, and, if you import one, a fault text database for every control unit (`kit/tools/dtc_texts.py --db`): units with faults are then asked their SGBD index (UDS 22 F1 50), which picks their texts and their name. Only English texts are imported (one with German in it is left out, and that fault shows no text). A fault code list (CSV, `kit/tools/dtc_texts.py --codes`) fills in faults that still have none, for the units its texts belong to. Fault text tables (the `dtc_scanner_*.json` files, `kit/tools/dtc_tables.py`, after `--db`) add a text for each unit type and each address. The build packs the whole database into one compressed file (`dtc_db.pack`: about 19 MB of texts in 3.7 MB, `kit/tools/pack_data.py`), and the app only unpacks the few KB that hold the codes it shows. The repository ships the fault text tables already packed (`apps/dtc_scanner/dtc_db.pack`: the tables and the SGBD index, used with permission); a local `dtc_db/` folder you import replaces it. Imported databases and car exports stay out of git.
 
 ![Original dtc_scanner screenshot](https://raw.githubusercontent.com/cauliflowermossgrape/idrive7-apps/f4390c44b0ef2a6fd48a4ea2f3a2002b9f58ab80/docs/screens/dtc_scanner.png)
 
-[Documentação e instruções originais completas](docs/upstream/README.md) · [Licença original](docs/upstream/LICENSE.original)
-[Documentação original mais recente — ainda não necessariamente integrada](docs/upstream/LATEST-ORIGINAL.md)
+[Full original documentation and instructions](docs/upstream/README.md) · [Original license](docs/upstream/LICENSE.original)
+[Latest original documentation — not necessarily integrated](docs/upstream/LATEST-ORIGINAL.md)
 
 <!-- M-UPSTREAM-DOCS:END -->
 
 <!-- M-DOCS:BEGIN -->
-## Estado atual / Current status
+## Current status
 
-> Secção gerada automaticamente a partir do código, releases e catálogo. Não implica validação física no MGU. As secções descritivas abaixo mantêm o histórico do projeto.
+> Automatically generated from source, releases and catalog. This does not imply physical MGU validation. The descriptive sections below preserve project history.
 
-- **Última alteração na main:** [659eb216](https://github.com/nunovelasco-creator/M_FaultScanner/commit/659eb2160b3faf0972168e65ecd35c35df0277a4) — 2026-12-17
-- **Código e histórico:** [Commits](https://github.com/nunovelasco-creator/M_FaultScanner/commits/main) · [Releases](https://github.com/nunovelasco-creator/M_FaultScanner/releases) · [Testes / Actions](https://github.com/nunovelasco-creator/M_FaultScanner/actions)
-- **Base upstream registada:** [f4390c44](https://github.com/cauliflowermossgrape/idrive7-apps/commit/f4390c44b0ef2a6fd48a4ea2f3a2002b9f58ab80)
+- **Latest change on main:** [659eb216](https://github.com/nunovelasco-creator/M_FaultScanner/commit/659eb2160b3faf0972168e65ecd35c35df0277a4) — 2026-12-17
+- **Code and history:** [Commits](https://github.com/nunovelasco-creator/M_FaultScanner/commits/main) · [Releases](https://github.com/nunovelasco-creator/M_FaultScanner/releases) · [Tests / Actions](https://github.com/nunovelasco-creator/M_FaultScanner/actions)
+- **Recorded upstream baseline:** [f4390c44](https://github.com/cauliflowermossgrape/idrive7-apps/commit/f4390c44b0ef2a6fd48a4ea2f3a2002b9f58ab80)
 
-### Versões no código / Source versions
+### Source versions
 
-| Componente | Versão | Fonte |
+| Component | Version | Source |
 |---|---|---|
-| M&#95;FaultScanner &#40;baseline registada&#41; | 2.15.15 | [Manifesto](https://github.com/nunovelasco-creator/M_FaultScanner/blob/main/upstream-sync-state.json) |
+| M&#95;FaultScanner &#40;recorded baseline&#41; | 2.15.15 | [Manifest](https://github.com/nunovelasco-creator/M_FaultScanner/blob/main/upstream-sync-state.json) |
 
-### Publicações recentes / Recent releases
+### Recent releases
 
 - [v2.15.15](https://github.com/nunovelasco-creator/M_FaultScanner/releases/tag/v2.15.15) — 2026-12-16
 - [v2.15.14](https://github.com/nunovelasco-creator/M_FaultScanner/releases/tag/v2.15.14) — 2026-12-16
 - [v2.15.13](https://github.com/nunovelasco-creator/M_FaultScanner/releases/tag/v2.15.13) — 2026-12-16
 - [v2.15.11](https://github.com/nunovelasco-creator/M_FaultScanner/releases/tag/v2.15.11) — 2026-12-16
-- [Catálogo de instalação](https://github.com/nunovelasco-creator/M_FaultScanner/releases/tag/catalog)
-- [Consultar versões efetivamente disponíveis na M_STORE](https://github.com/nunovelasco-creator/M_STORE#estado-atual--current-status)
+- [Installation catalog](https://github.com/nunovelasco-creator/M_FaultScanner/releases/tag/catalog)
+- [See versions actually available in M_STORE](https://github.com/nunovelasco-creator/M_STORE#current-status)
 
-### Histórico recente / Recent changes
+### Recent changes
 
 - [659eb216](https://github.com/nunovelasco-creator/M_FaultScanner/commit/659eb2160b3faf0972168e65ecd35c35df0277a4) · 2026-12-17 — docs: record verified M&#95;STORE distribution status
 - [6e08b8e4](https://github.com/nunovelasco-creator/M_FaultScanner/commit/6e08b8e4ca90a0cfe2f1fa14513291a6bfa5fc41) · 2026-12-16 — docs: mirror original application documentation
@@ -69,4 +69,4 @@ O catálogo atual prevalece sobre este registo datado. A inclusão no catálogo 
 
 <!-- M-DOCS:END -->
 
-diagnóstico das centralinas através de UDS e limpeza de erros
+ECU diagnostics via UDS and fault clearing.
