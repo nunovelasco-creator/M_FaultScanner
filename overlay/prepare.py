@@ -79,9 +79,9 @@ spec['description'] += ' | Results and counters show active or pending faults an
 main_path.write_text(s,encoding='utf-8')
 spec_path.write_text(json.dumps(spec,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
 shutil.copyfile(overlay/'hidden_faults.js',app/'hidden_faults.js')
-# Approved M_Scanner artwork, cropped to the native 140px icon.
+# Approved M_Scanner artwork, HD 352px launcher icon.
 icon = overlay/'m_scanner.png'
 import hashlib
-assert hashlib.sha256(icon.read_bytes()).hexdigest() == '7c0f5e7f6d89778a41f266c0ff4fab5900cc10dd9bd267ad383e8752cae75029'
+assert hashlib.sha256(icon.read_bytes()).hexdigest() == '6d7dabc6173a028e204054dff5d671be6feacb3059a5ddbcecd54c011e42bc80'
 shutil.copyfile(icon, app/'icon.png')
 print('Overlay applied; original diagnostics preserved.')
