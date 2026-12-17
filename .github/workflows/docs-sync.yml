@@ -84,7 +84,7 @@ jobs:
               if re.fullmatch(r'[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+',upstream) and re.fullmatch(r'[a-f0-9]{40}',sha):
                   lines.append('- **Recorded upstream baseline:** ['+sha[:8]+'](https://github.com/'+upstream+'/commit/'+sha+')')
               if name=='M_FaultScanner' and s.get('version'):
-                  versions.append(('M_FaultScanner (recorded baseline)',s['version'],'upstream-sync-state.json'))
+                  versions.append(('M_Scanner (recorded baseline)',s['version'],'upstream-sync-state.json'))
           if versions:
               lines+=['','### Source versions','','| Component | Version | Source |','|---|---|---|']
               for title,v,p in versions:

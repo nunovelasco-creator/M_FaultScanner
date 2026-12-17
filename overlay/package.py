@@ -14,9 +14,9 @@ with tarfile.open(pkg,'r:gz') as t:
     assert t.extractfile('package/rhmiData/variantGroups/Common/images/dtc_scanner_icon.png').read()==icon.read_bytes()
     assert t.extractfile('package/javascript/hidden_faults.js').read()==(app/'hidden_faults.js').read_bytes()
     runtime=json.load(t.extractfile('package/javascript/kit/app-spec.json'))
-    assert runtime['title']=='M_FaultScanner'
+    assert runtime['title']=='M_Scanner'
 sha=lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
 url='https://github.com/nunovelasco-creator/M_FaultScanner/releases/download/v2.15.11/'
-entry={'id':spec['id'],'kind':'app','title':spec['title'],'version':spec['version'],'description':spec['description'],'author':'cauliflowermossgrape and contributors; M_FaultScanner adaptation by nunovelasco-creator','requires':spec['requires'],'mguHmi':spec['mguHmi'],'uninstallable':True,'texts':spec.get('texts',{}),'artifact':{'name':pkg.name,'size':pkg.stat().st_size,'sha256':sha(pkg),'url':url+'dtc_scanner%402.15.11.tgz'},'icon':url+icon.name,'iconSha256':sha(icon)}
+entry={'id':spec['id'],'kind':'app','title':spec['title'],'version':spec['version'],'description':spec['description'],'author':'cauliflowermossgrape and contributors; M_Scanner adaptation by nunovelasco-creator','requires':spec['requires'],'mguHmi':spec['mguHmi'],'uninstallable':True,'texts':spec.get('texts',{}),'artifact':{'name':pkg.name,'size':pkg.stat().st_size,'sha256':sha(pkg),'url':url+'dtc_scanner%402.15.11.tgz'},'icon':url+icon.name,'iconSha256':sha(icon)}
 (out/'catalog.json').write_text(json.dumps({'schema':2,'components':[entry]},indent=2,ensure_ascii=False)+'\n',encoding='utf-8')
 print('Package verified')

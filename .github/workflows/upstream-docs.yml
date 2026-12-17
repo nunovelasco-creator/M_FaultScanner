@@ -28,7 +28,7 @@ jobs:
           UPSTREAM_REPO: 'cauliflowermossgrape/idrive7-apps'
           SOURCE_README: 'README.md'
           APP_ID: 'dtc_scanner'
-          M_TITLE: 'M_FaultScanner'
+          M_TITLE: 'M_Scanner'
           M_CHANGES: 'Custom name and icon, persistent and reversible selection of faults to hide from the list only. Actual diagnostics, counts, reports and BMW warnings remain intact.'
         run: |
           set -euo pipefail

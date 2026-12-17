@@ -1,4 +1,8 @@
-# M_FaultScanner
+# M_Scanner
+
+Formerly M_FaultScanner. The new name and icon are introduced in the next qualified release; the existing `dtc_scanner` application ID and repository remain unchanged.
+
+![M_Scanner icon](overlay/m_scanner.png)
 
 <!-- M-DISTRIBUTION:BEGIN -->
 ## M_STORE distribution
@@ -11,7 +15,7 @@ The live catalog takes precedence over this dated snapshot. Catalog inclusion do
 <!-- M-DISTRIBUTION:END -->
 
 <!-- M-UPSTREAM-DOCS:BEGIN -->
-## M_FaultScanner — adaptation of the original project
+## M_Scanner — adaptation of the original project
 
 **Upstream:** [cauliflowermossgrape/idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps) · [accepted baseline f4390c44b0ef](https://github.com/cauliflowermossgrape/idrive7-apps/commit/f4390c44b0ef2a6fd48a4ea2f3a2002b9f58ab80)
 

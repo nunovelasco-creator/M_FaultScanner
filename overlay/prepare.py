@@ -68,31 +68,20 @@ replace("        // Settings > Developer report as QR", """        // Separate r
 # Faults uses the same filtered list and the same empty state regardless of exclusions.
 replace("'No faults stored' : 'No answer'", "'No faults to display' : 'No answer'")
 # Do not change raw diagnostic totals, Check Control, reports or original clear operation.
-s=s.replace("'Fault Scanner'", "'M_FaultScanner'")
-spec['title']='M_FaultScanner'
+s=s.replace("'Fault Scanner'", "'M_Scanner'")
+spec['title']='M_Scanner'
 spec['version']='2.15.11'
 for item in spec.get('texts',{}).values():
-    if 'title' in item: item['title']='M_FaultScanner'
+    if 'title' in item: item['title']='M_Scanner'
 for screen in spec.get('screens',[]):
-    if screen.get('title')=='Fault Scanner': screen['title']='M_FaultScanner'
+    if screen.get('title')=='Fault Scanner': screen['title']='M_Scanner'
 spec['description'] += ' | Results and counters show active or pending faults and respect local exclusions. Experimental; test parked.'
 main_path.write_text(s,encoding='utf-8')
 spec_path.write_text(json.dumps(spec,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
 shutil.copyfile(overlay/'hidden_faults.js',app/'hidden_faults.js')
-# Native 140px custom icon, using the original Canvas API.
-icon_script=root/'kit/tools/m_fault_icon.js'
-icon_script.write_text("""const fs=require('fs');
-const {Canvas}=require('../runtime/canvas');
-const c=new Canvas(140,140);
-c.roundRect(2,2,136,136,22,'#111923');
-c.strokeRoundRect(3,3,134,134,21,3,'#298cff');
-for (const [x,col] of [[20,'#41c3ff'],[35,'#1554af'],[50,'#e90025']]) c.convex([[x,16],[x+13,16],[x+3,36],[x-10,36]],col);
-c.text('M',83,37,29,'#ffffff',{font:'bold',align:'center'});
-c.strokeRoundRect(24,49,80,48,6,5,'#ffffff');
-c.fillRect(44,40,36,5,'#ffffff');c.fillRect(55,45,12,5,'#ffffff');
-c.fillRect(15,62,9,24,'#ffffff');c.fillRect(104,62,12,24,'#ffffff');
-c.circle(105,93,18,'#e1001a');c.text('!',105,103,27,'#ffffff',{font:'bold',align:'center'});
-c.text('FAULT',70,125,18,'#ffffff',{font:'bold',align:'center'});
-fs.writeFileSync(process.argv[2],c.png(9));""",encoding='utf-8')
-subprocess.run(['node',str(icon_script),str(app/'icon.png')],check=True)
+# Approved M_Scanner artwork, cropped to the native 140px icon.
+icon = overlay/'m_scanner.png'
+import hashlib
+assert hashlib.sha256(icon.read_bytes()).hexdigest() == '4fd06187e8e9adbab29b9b959781226d509aa792d5f3149e00e4cdb09f057c83'
+shutil.copyfile(icon, app/'icon.png')
 print('Overlay applied; original diagnostics preserved.')

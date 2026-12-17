@@ -1,4 +1,4 @@
-name: M_FaultScanner - automatic upstream integration and publish
+name: M_Scanner - automatic upstream integration and publish
 on:
   workflow_dispatch:
   push:
@@ -68,7 +68,9 @@ jobs:
           def semver(v):
               assert re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+',v)
               return tuple(map(int,v.split('.')))
-          if relevant:
+          # A new local identity requires a new immutable package even without upstream changes.
+          rebrand=s.get('branding')!='M_Scanner'
+          if relevant or rebrand:
               a,b,c=max(semver(version),semver(upstream['version']))
               version=f'{a}.{b}.{c+1}'
           else:
@@ -112,7 +114,7 @@ jobs:
           old='^Fault Scanner 2'
           if s.count(old)!=1:
               raise SystemExit('Upstream QR header test changed; review required')
-          p.write_text(s.replace(old,'^M_FaultScanner 2',1))
+          p.write_text(s.replace(old,'^M_Scanner 2',1))
           PY
           node kit/tools/test_faults_qr.js
           python kit/tools/build.py --store-no-sdk dtc_scanner
@@ -165,7 +167,7 @@ jobs:
           c=json.loads(Path('release/catalog.json').read_text())
           assert len(c['components'])==1
           e=c['components'][0]
-          assert e['id']=='dtc_scanner' and e['title']=='M_FaultScanner' and e['version']==v
+          assert e['id']=='dtc_scanner' and e['title']=='M_Scanner' and e['version']==v
           sha=lambda f:hashlib.sha256(f.read_bytes()).hexdigest()
           assert e['artifact']['name']==p.name and e['artifact']['sha256']==sha(p) and e['artifact']['size']==p.stat().st_size
           assert e['iconSha256']==sha(icon)
@@ -180,7 +182,7 @@ jobs:
           PY
           tag="v$VERSION"
           if ! gh release view "$tag" >/dev/null 2>&1; then
-            gh release create "$tag" "release/dtc_scanner@$VERSION.tgz" release/dtc_scanner.png --target "$BASE_SHA" --title "M_FaultScanner $VERSION" --notes "Automated upstream candidate $SOURCE_SHA; original and local tests passed. Display-only exclusions; physical MGU validation pending. Test parked." --latest=false
+            gh release create "$tag" "release/dtc_scanner@$VERSION.tgz" release/dtc_scanner.png --target "$BASE_SHA" --title "M_Scanner $VERSION" --notes "Automated upstream candidate $SOURCE_SHA; original and local tests passed. Display-only exclusions; physical MGU validation pending. Test parked." --latest=false
           fi
           python3 - <<'PY'
           import json,os,subprocess
@@ -195,20 +197,20 @@ jobs:
           if gh release view catalog >/dev/null 2>&1; then
             gh release upload catalog release/catalog.json --clobber
           else
-            gh release create catalog release/catalog.json --target "$BASE_SHA" --title "M_FaultScanner catalog" --latest=false
+            gh release create catalog release/catalog.json --target "$BASE_SHA" --title "M_Scanner catalog" --latest=false
           fi
           python3 - <<'PY'
           import json,os
           from pathlib import Path
           p=Path('upstream-sync-state.json')
           s=json.loads(p.read_text())
-          s.update(commit=os.environ['SOURCE_SHA'],version=os.environ['VERSION'],upstreamVersion=os.environ['UPSTREAM_VERSION'])
+          s.update(commit=os.environ['SOURCE_SHA'],version=os.environ['VERSION'],upstreamVersion=os.environ['UPSTREAM_VERSION'],branding='M_Scanner')
           p.write_text(json.dumps(s,indent=2)+'\n')
           PY
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add upstream-sync-state.json
           if ! git diff --cached --quiet; then
-            git commit -m "Qualify upstream $SOURCE_SHA as M_FaultScanner $VERSION"
+            git commit -m "Qualify upstream $SOURCE_SHA as M_Scanner $VERSION"
             git push origin HEAD:main
           fi
