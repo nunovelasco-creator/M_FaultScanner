@@ -1,4 +1,4 @@
-# Original documentation — M_FaultScanner
+# Original documentation — M_Scanner
 
 Upstream: [cauliflowermossgrape/idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps) · [commit f4390c44b0ef](https://github.com/cauliflowermossgrape/idrive7-apps/commit/f4390c44b0ef2a6fd48a4ea2f3a2002b9f58ab80)
 
