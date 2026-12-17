@@ -82,6 +82,6 @@ shutil.copyfile(overlay/'hidden_faults.js',app/'hidden_faults.js')
 # Approved M_Scanner artwork, cropped to the native 140px icon.
 icon = overlay/'m_scanner.png'
 import hashlib
-assert hashlib.sha256(icon.read_bytes()).hexdigest() == '4fd06187e8e9adbab29b9b959781226d509aa792d5f3149e00e4cdb09f057c83'
+assert hashlib.sha256(icon.read_bytes()).hexdigest() == '615e20222f3e29964e40443c434147e0aa9af7fa7b0eb6ae2cb07218d691f1c2'
 shutil.copyfile(icon, app/'icon.png')
 print('Overlay applied; original diagnostics preserved.')
