@@ -1,8 +1,8 @@
-# Documentação original — M_FaultScanner
+# Original documentation — M_FaultScanner
 
-Origem: [cauliflowermossgrape/idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps) · [commit f4390c44b0ef](https://github.com/cauliflowermossgrape/idrive7-apps/commit/f4390c44b0ef2a6fd48a4ea2f3a2002b9f58ab80)
+Upstream: [cauliflowermossgrape/idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps) · [commit f4390c44b0ef](https://github.com/cauliflowermossgrape/idrive7-apps/commit/f4390c44b0ef2a6fd48a4ea2f3a2002b9f58ab80)
 
-> Reprodução da documentação original. Nomes, instruções e afirmações de validação referem-se à aplicação do autor original, não à versão M. Para instalar a versão M, utilizar o catálogo M_STORE. Créditos e licenças mantidos.
+> Copy of the original documentation. Names, instructions and validation statements refer to the original application, not the M edition. Install the M edition using M_STORE. Credits and licenses retained.
 
 **English** | [中文 (Chinese translation)](https://github.com/cauliflowermossgrape/idrive7-apps/blob/f4390c44b0ef2a6fd48a4ea2f3a2002b9f58ab80/README.zh-CN.md) | [繁體中文](https://github.com/cauliflowermossgrape/idrive7-apps/blob/f4390c44b0ef2a6fd48a4ea2f3a2002b9f58ab80/README.zh-TW.md) | [Русский (Russian translation)](https://github.com/cauliflowermossgrape/idrive7-apps/blob/f4390c44b0ef2a6fd48a4ea2f3a2002b9f58ab80/README.ru.md) | [한국어 수정본](https://github.com/cauliflowermossgrape/idrive7-apps/blob/f4390c44b0ef2a6fd48a4ea2f3a2002b9f58ab80/README.ko.md) | [Español](https://github.com/cauliflowermossgrape/idrive7-apps/blob/f4390c44b0ef2a6fd48a4ea2f3a2002b9f58ab80/README.es.md)
 
