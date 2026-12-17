@@ -41,7 +41,7 @@ The live catalog takes precedence over this dated snapshot. Catalog inclusion do
 
 > Automatically generated from source, releases and catalog. This does not imply physical MGU validation. The descriptive sections below preserve project history.
 
-- **Latest change on main:** [070cdd56](https://github.com/nunovelasco-creator/M_FaultScanner/commit/070cdd564af09f9cc5b1e8a462e538623a33c2c6) — 2026-12-17
+- **Latest change on main:** [8ea142e8](https://github.com/nunovelasco-creator/M_FaultScanner/commit/8ea142e8379231621e8740c5a0279868263ce1d9) — 2026-12-17
 - **Code and history:** [Commits](https://github.com/nunovelasco-creator/M_FaultScanner/commits/main) · [Releases](https://github.com/nunovelasco-creator/M_FaultScanner/releases) · [Tests / Actions](https://github.com/nunovelasco-creator/M_FaultScanner/actions)
 - **Recorded upstream baseline:** [f4390c44](https://github.com/cauliflowermossgrape/idrive7-apps/commit/f4390c44b0ef2a6fd48a4ea2f3a2002b9f58ab80)
 
@@ -49,20 +49,21 @@ The live catalog takes precedence over this dated snapshot. Catalog inclusion do
 
 | Component | Version | Source |
 |---|---|---|
-| M&#95;Scanner &#40;recorded baseline&#41; | 2.15.16 | [Manifest](https://github.com/nunovelasco-creator/M_FaultScanner/blob/main/upstream-sync-state.json) |
+| M&#95;Scanner &#40;recorded baseline&#41; | 2.15.17 | [Manifest](https://github.com/nunovelasco-creator/M_FaultScanner/blob/main/upstream-sync-state.json) |
 
 ### Recent releases
 
+- [v2.15.17](https://github.com/nunovelasco-creator/M_FaultScanner/releases/tag/v2.15.17) — 2026-12-17
 - [v2.15.16](https://github.com/nunovelasco-creator/M_FaultScanner/releases/tag/v2.15.16) — 2026-12-17
 - [v2.15.15](https://github.com/nunovelasco-creator/M_FaultScanner/releases/tag/v2.15.15) — 2026-12-16
 - [v2.15.14](https://github.com/nunovelasco-creator/M_FaultScanner/releases/tag/v2.15.14) — 2026-12-16
 - [v2.15.13](https://github.com/nunovelasco-creator/M_FaultScanner/releases/tag/v2.15.13) — 2026-12-16
-- [v2.15.11](https://github.com/nunovelasco-creator/M_FaultScanner/releases/tag/v2.15.11) — 2026-12-16
 - [Installation catalog](https://github.com/nunovelasco-creator/M_FaultScanner/releases/tag/catalog)
 - [See versions actually available in M_STORE](https://github.com/nunovelasco-creator/M_STORE#current-status)
 
 ### Recent changes
 
+- [8ea142e8](https://github.com/nunovelasco-creator/M_FaultScanner/commit/8ea142e8379231621e8740c5a0279868263ce1d9) · 2026-12-17 — Restore approved M&#95;Scanner symbol and lettering with transparent launcher-safe artwork
 - [070cdd56](https://github.com/nunovelasco-creator/M_FaultScanner/commit/070cdd564af09f9cc5b1e8a462e538623a33c2c6) · 2026-12-17 — Record qualified M&#95;Scanner 2.15.16 and rebase publication state over docs-only updates
 - [113d3c0d](https://github.com/nunovelasco-creator/M_FaultScanner/commit/113d3c0d829b5c239d34a42e06057be85b71a7b7) · 2026-12-17 — docs: mirror original application documentation
 - [cab4a20d](https://github.com/nunovelasco-creator/M_FaultScanner/commit/cab4a20d265b9ebb0db24fe3bc15b05380fcbb62) · 2026-12-17 — Rebrand Fault Scanner as M&#95;Scanner with approved icon and immutable release
@@ -70,7 +71,6 @@ The live catalog takes precedence over this dated snapshot. Catalog inclusion do
 - [b066565b](https://github.com/nunovelasco-creator/M_FaultScanner/commit/b066565b0b68166b93145151abbbeaeb31a32cc1) · 2026-12-17 — docs: keep generated English strings safe in Python templates
 - [b2c32220](https://github.com/nunovelasco-creator/M_FaultScanner/commit/b2c322206b4381528e09dd990a291b113d4e42d4) · 2026-12-17 — docs: use English-only README content and templates
 - [f74c8576](https://github.com/nunovelasco-creator/M_FaultScanner/commit/f74c8576f8268bab7b2b4aee769f822b37f2d773) · 2026-12-17 — docs: use English-only README content and templates
-- [c0b9801f](https://github.com/nunovelasco-creator/M_FaultScanner/commit/c0b9801f730be1b8b53463590a830bb00f1cf00d) · 2026-12-17 — docs: use English-only README content and templates
 
 <!-- M-DOCS:END -->
 
