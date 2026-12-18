@@ -41,7 +41,7 @@ The live catalog takes precedence over this dated snapshot. Catalog inclusion do
 
 > Automatically generated from source, releases and catalog. This does not imply physical MGU validation. The descriptive sections below preserve project history.
 
-- **Latest change on main:** [e7144989](https://github.com/nunovelasco-creator/M_FaultScanner/commit/e714498953b03f81cf7ae25e60ba341f14bb485c) — 2026-12-17
+- **Latest change on main:** [1362afa8](https://github.com/nunovelasco-creator/M_FaultScanner/commit/1362afa81e703cc195e59412475f89a5521fb2a9) — 2026-12-18
 - **Code and history:** [Commits](https://github.com/nunovelasco-creator/M_FaultScanner/commits/main) · [Releases](https://github.com/nunovelasco-creator/M_FaultScanner/releases) · [Tests / Actions](https://github.com/nunovelasco-creator/M_FaultScanner/actions)
 - **Recorded upstream baseline:** [f4390c44](https://github.com/cauliflowermossgrape/idrive7-apps/commit/f4390c44b0ef2a6fd48a4ea2f3a2002b9f58ab80)
 
@@ -63,6 +63,7 @@ The live catalog takes precedence over this dated snapshot. Catalog inclusion do
 
 ### Recent changes
 
+- [1362afa8](https://github.com/nunovelasco-creator/M_FaultScanner/commit/1362afa81e703cc195e59412475f89a5521fb2a9) · 2026-12-18 — docs: mirror original application documentation
 - [e7144989](https://github.com/nunovelasco-creator/M_FaultScanner/commit/e714498953b03f81cf7ae25e60ba341f14bb485c) · 2026-12-17 — docs: mirror original application documentation
 - [8300a1e2](https://github.com/nunovelasco-creator/M_FaultScanner/commit/8300a1e2f6953fbc71e0798a96a664958eead2b6) · 2026-12-17 — Qualify approved HD icon as new immutable 2.15.19 package
 - [bc7f077f](https://github.com/nunovelasco-creator/M_FaultScanner/commit/bc7f077f18bcf33c8d84410ea9a8d0449baddf20) · 2026-12-17 — Integrate approved M&#95;STORE HD 352px launcher icon
@@ -70,7 +71,6 @@ The live catalog takes precedence over this dated snapshot. Catalog inclusion do
 - [8ea142e8](https://github.com/nunovelasco-creator/M_FaultScanner/commit/8ea142e8379231621e8740c5a0279868263ce1d9) · 2026-12-17 — Restore approved M&#95;Scanner symbol and lettering with transparent launcher-safe artwork
 - [070cdd56](https://github.com/nunovelasco-creator/M_FaultScanner/commit/070cdd564af09f9cc5b1e8a462e538623a33c2c6) · 2026-12-17 — Record qualified M&#95;Scanner 2.15.16 and rebase publication state over docs-only updates
 - [113d3c0d](https://github.com/nunovelasco-creator/M_FaultScanner/commit/113d3c0d829b5c239d34a42e06057be85b71a7b7) · 2026-12-17 — docs: mirror original application documentation
-- [cab4a20d](https://github.com/nunovelasco-creator/M_FaultScanner/commit/cab4a20d265b9ebb0db24fe3bc15b05380fcbb62) · 2026-12-17 — Rebrand Fault Scanner as M&#95;Scanner with approved icon and immutable release
 
 <!-- M-DOCS:END -->
 
