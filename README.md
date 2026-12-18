@@ -1,17 +1,26 @@
 # M_Scanner
 
-Formerly M_FaultScanner. The new name and icon are introduced in the next qualified release; the existing `dtc_scanner` application ID and repository remain unchanged.
+<!-- M-PROJECT-UPDATE:BEGIN -->
+<img src="overlay/m_scanner.png" alt="M_Scanner launcher icon" width="144" />
 
-![M_Scanner icon](overlay/m_scanner.png)
+## Latest project update — 2026-12-18
+
+Renamed from M_FaultScanner while preserving the original repository and installation ID. Persistent and reversible hidden-fault list filtering; actual DTC data and BMW warnings are unchanged. Source package 2.15.19 contains the approved HD icon; central 2.15.20 uses the native-size launcher.
+
+[Approved HD icon master](https://github.com/nunovelasco-creator/M_STORE/blob/main/branding/hd-352/M_Scanner.png) · [Source history](https://github.com/nunovelasco-creator/M_FaultScanner/commits/main) · [Releases](https://github.com/nunovelasco-creator/M_FaultScanner/releases)
+<!-- M-PROJECT-UPDATE:END -->
+
+
+Formerly M_FaultScanner. The new name and approved icon are present in the central catalog; the existing `dtc_scanner` application ID and repository remain unchanged.
 
 <!-- M-DISTRIBUTION:BEGIN -->
 ## M_STORE distribution
 
-**Status checked on 2026-12-17:** Version **2.15.15** is present in the catalog as experimental (ID `dtc_scanner`). Physical validation is pending. Hiding a list entry is not equivalent to repairing or clearing a DTC.
+**Status checked on 2026-12-18:** **M_Scanner 2.15.20** is present in the central catalog (installation ID `dtc_scanner`). Experimental — physical validation pending. The central package version may differ from the source release; catalog inclusion does not itself establish physical validation.
 
 [Current catalog](https://github.com/nunovelasco-creator/M_STORE/blob/main/catalog.json) · [Sync status](https://github.com/nunovelasco-creator/M_STORE/blob/main/status.json) · [Integration policy](https://github.com/nunovelasco-creator/M_STORE/blob/main/UPSTREAM_POLICY.md)
 
-The live catalog takes precedence over this dated snapshot. Catalog inclusion does not establish physical MGU validation.
+The live catalog takes precedence over this dated snapshot.
 <!-- M-DISTRIBUTION:END -->
 
 <!-- M-UPSTREAM-DOCS:BEGIN -->
